@@ -35,6 +35,20 @@ npm run smoke
 
 Uji asap menjalankan Electron dengan save sementara lalu memeriksa label edisi, konteks WebGL2, kompilasi shader, decoding tiga soundtrack Ogg, tulisan save ke disk, keluar melalui jembatan shell, dan pemulihan progres setelah aplikasi dibuka ulang. Screenshot disimpan ke `artifacts/desktop-smoke-<platform>.png`. Pada mesin tanpa GPU gunakan `SMOKE_SOFTWARE_GL=1`; di Linux tanpa layar jalankan melalui `xvfb-run`. CI menjalankannya pada runner Linux dan macOS sebelum pemaketan; hasil itu membuktikan host berfungsi di runner tersebut, bukan performa atau kompatibilitas GPU dan gamepad fisik.
 
+## Host Android
+
+Uji pada perangkat fisik dengan build debug (WebView debugging hanya aktif di build debuggable):
+
+```powershell
+cd android; ./gradlew assembleDebug; cd ..
+python tools/android_deploy.py android/app/build/outputs/apk/debug/app-debug.apk --launch
+python tools/capture_android_store.py artifacts/android-qa/phone --density 420
+```
+
+`capture_android_store.py` memasang save QA sementara, memaksa framebuffer 1920x1080 pada densitas tertentu (420 = tata letak ponsel, 280 = tablet 10"), lalu mengembalikan ukuran layar, densitas, timeout layar, dan save sebelumnya. Tes Node `tools/sky.test.mjs` mencakup stik sentuh dan noise awan yang tersambung mulus.
+
+Diperiksa 14 Desember 2026 pada Huawei MatePad (AGS6-W09, Android 10, Huawei WebView 114, Mali-G51, 1920x1200): game dimuat offline dari aset APK, stik dan TURBO menggerakkan rakit, Kembali membuka/menutup jeda dan keluar dari menu utama, save bertahan setelah force-stop, preset awal Low (~36 FPS; High ~14 FPS), audio terdengar setelah kembali dari latar belakang (RMS sekitar -23 dBFS).
+
 ## Pemeriksaan manual sebelum rilis
 
 1. Mulai dari menu utama, lanjutkan, buka options, ubah preset/FOV/audio, dan buka ulang untuk memeriksa persistensi.
@@ -45,6 +59,7 @@ Uji asap menjalankan Electron dengan save sementara lalu memeriksa label edisi, 
 6. Periksa credits berjalan, jeda credits, mode pengurangan gerakan, dan ekspedisi baru dengan cadangan.
 7. Jalankan installer pada Windows bersih, termasuk kasus WebView2 belum terpasang, lalu uji upgrade dan uninstall.
 8. Pada Linux dan macOS fisik, jalankan paket rilis lalu ulangi langkah 1–6, termasuk gamepad, layar penuh, dan lokasi save.
+9. Pada Android, pasang APK rilis (hasil minify), ulangi langkah 1–6 dengan layar sentuh, tombol Kembali, keluar-masuk aplikasi, dan rotasi lanskap terbalik; uji pula satu ponsel dan satu tablet.
 
 ## Screenshot
 

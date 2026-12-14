@@ -38,7 +38,7 @@
         {
             <div class="tracked-mission"><strong>@(GameState.IsCompleted(mission) ? "Selesai - " : "")@mission.Title</strong><p>@mission.Description</p><progress max="@mission.Target" value="@GameState.Progress(mission)"></progress><small>@GameState.Progress(mission)/@mission.Target</small></div>
         }
-        <button class="text-button" disabled="@(!ready)" @onclick='() => OpenMenu("missions")'>Lihat jurnal misi [M]</button>
+        <button class="text-button" disabled="@(!ready)" @onclick='() => OpenMenu("missions")'>Lihat jurnal misi <kbd>[M]</kbd></button>
     </aside>
     <div class="glass-panel voyage-status"><span>@weather</span><span>Dermaga @dockDistance</span><span>Lestari @GameState.SungaiLestari%</span>
         @if (GameState.Has("compass")) { <span>Angin @wind | Koleksi @nearest</span> }
@@ -75,7 +75,7 @@
     else if (!string.IsNullOrEmpty(menu))
     {
         <div class="menu-overlay"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="menu-title">
-            <header class="dialog-header"><div><span class="eyebrow">SYUBADUBIN STUDIOS / PETUALANG AIR</span><h2 id="menu-title">@MenuTitle</h2></div><button class="close-button" aria-label="Tutup dan lanjutkan" @onclick="CloseMenu">Lanjutkan [Esc]</button></header>
+            <header class="dialog-header"><div><span class="eyebrow">SYUBADUBIN STUDIOS / PETUALANG AIR</span><h2 id="menu-title">@MenuTitle</h2></div><button class="close-button" aria-label="Tutup dan lanjutkan" @onclick="CloseMenu">Lanjutkan <kbd>[Esc]</kbd></button></header>
             <nav class="menu-tabs" aria-label="Menu permainan">
                 <button class="@(menu == "missions" ? "selected" : "")" @onclick='() => OpenMenu("missions")'>Misi</button>
                 <button class="@(menu == "market" ? "selected" : "")" @onclick='() => OpenMenu("market")'>Pasar & bengkel</button>
@@ -104,7 +104,7 @@
             }
             else if (menu is "welcome" or "pause")
             {
-                <div class="intro"><span class="eyebrow">EKSPEDISI BANG JOPI</span><h3>Enam perairan. Satu perjalanan menjaga Nusantara.</h3><p>Ikuti jejak koin di depan rakit untuk membuka Hutan Gambut. Kumpulkan ikan, sampah, mutiara, dan artefak; kembali ke dermaga untuk barter serta memasang perlengkapan.</p><div class="info-grid"><div><b>Jelajahi</b><p>WASD / stik kiri. Space / A untuk turbo. Mouse / stik kanan untuk kamera.</p></div><div><b>Rawat perairan</b><p>Sampah meningkatkan reputasi. Reputasi 40 membuka diskon pasar dan rompi batik.</p></div><div><b>Hadapi cuaca</b><p>Pelan di dekat buaya. Potong ombak badai secara diagonal. Ikuti lumba-lumba untuk dorongan.</p></div></div><button class="btn-upgrade" @onclick="CloseMenu">Mulai berlayar</button></div>
+                <div class="intro"><span class="eyebrow">EKSPEDISI BANG JOPI</span><h3>Enam perairan. Satu perjalanan menjaga Nusantara.</h3><p>Ikuti jejak koin di depan rakit untuk membuka Hutan Gambut. Kumpulkan ikan, sampah, mutiara, dan artefak; kembali ke dermaga untuk barter serta memasang perlengkapan.</p><div class="info-grid"><div><b>Jelajahi</b><p><span class="key-hint">WASD / stik kiri. Space / A untuk turbo. Mouse / stik kanan untuk kamera.</span><span class="touch-hint">Stik kiri layar untuk mendayung, tombol TURBO untuk melaju. Geser layar untuk kamera, cubit untuk zoom.</span></p></div><div><b>Rawat perairan</b><p>Sampah meningkatkan reputasi. Reputasi 40 membuka diskon pasar dan rompi batik.</p></div><div><b>Hadapi cuaca</b><p>Pelan di dekat buaya. Potong ombak badai secara diagonal. Ikuti lumba-lumba untuk dorongan.</p></div></div><button class="btn-upgrade" @onclick="CloseMenu">Mulai berlayar</button></div>
                 @if (menu == "pause") { <button class="secondary-button" @onclick="ReturnToDock">Kembali ke dermaga (tanpa memulihkan ketahanan)</button> }
             }
             else if (menu == "missions")
@@ -165,6 +165,7 @@
                     <section class="option-section controls-section"><span class="eyebrow">03 / CONTROL</span><h3>Kamera & kontrol</h3><p>@controller</p>
                         <label>Sensitivitas kamera gamepad <b>@GameState.CameraSensitivity.ToString("0.0", CultureInfo.InvariantCulture)?</b><input type="range" min="0.3" max="2" step="0.1" value='@GameState.CameraSensitivity.ToString(CultureInfo.InvariantCulture)' @onchange='e => SetOption("sensitivity", e.Value)' /></label>
                         <label class="toggle-row"><span>Balik sumbu Y gamepad</span><input type="checkbox" checked="@GameState.InvertY" @onchange='e => SetOption("invert", e.Value)' /></label>
+                        <p class="touch-hint"><b>Layar sentuh:</b> stik kiri: dayung; TURBO: melaju; geser layar: kamera; cubit: zoom; tombol Kembali: jeda.</p>
                         <p><b>Keyboard:</b> WASD / panah: dayung. Space: turbo. E: pasar. M: misi. J: jurnal. 1 / 2: minuman. Escape: jeda. F11: layar penuh.</p>
                         <p><b>Gamepad:</b> stik kiri: dayung; kanan: kamera; A: turbo; B: kelapa; X: pasar; Y: jurnal; LB/RB: bioma; Start: jeda. Menu: D-pad memilih, A mengaktifkan, B menutup.</p>
                     </section>
@@ -176,11 +177,11 @@
         </section></div>
     }
     <div class="hud-bottom"><div class="glass-panel controls-hint">
-        <span><b>WASD</b> Dayung <b>Space</b> Turbo</span>
-        <button disabled="@(!ready)" @onclick='() => OpenMenu("market")'>@(GameState.IsDocked ? "Pasar tersedia [E]" : "Pasar [E]")</button>
-        <button disabled='@(!ready || GameState.Count("coconut") == 0 || GameState.StaminaJopi == 100)' @onclick='() => Drink("coconut")'>Kelapa @GameState.Count("coconut") [1]</button>
-        <button disabled='@(!ready || GameState.Count("coffee") == 0 || GameState.StaminaJopi == 100)' @onclick='() => Drink("coffee")'>Kopi @GameState.Count("coffee") [2]</button>
-        <button disabled="@(!ready)" @onclick='() => OpenMenu("pause")'>Jeda [Esc]</button>
+        <span class="key-hint"><b>WASD</b> Dayung <b>Space</b> Turbo</span>
+        <button disabled="@(!ready)" @onclick='() => OpenMenu("market")'>@(GameState.IsDocked ? "Pasar tersedia" : "Pasar") <kbd>[E]</kbd></button>
+        <button disabled='@(!ready || GameState.Count("coconut") == 0 || GameState.StaminaJopi == 100)' @onclick='() => Drink("coconut")'>Kelapa @GameState.Count("coconut") <kbd>[1]</kbd></button>
+        <button disabled='@(!ready || GameState.Count("coffee") == 0 || GameState.StaminaJopi == 100)' @onclick='() => Drink("coffee")'>Kopi @GameState.Count("coffee") <kbd>[2]</kbd></button>
+        <button disabled="@(!ready)" @onclick='() => OpenMenu("pause")'>Jeda <kbd>[Esc]</kbd></button>
     </div></div>
     <div class="studio-credit">PETUALANG AIR | Dibuat oleh Ariana Mischa Fadhila dari Syubadubin Studios</div>
 </div>

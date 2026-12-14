@@ -35,6 +35,23 @@ Hasil dalam `artifacts/desktop/`: AppImage dan `tar.gz` Linux x64, serta `dmg` d
 - **macOS:** paket belum ditandatangani dengan Developer ID dan belum dinotarisasi, sehingga Gatekeeper menolaknya saat pertama dibuka. Setelah menyalin aplikasi ke `/Applications`, jalankan `xattr -cr "/Applications/Petualang Air.app"`, atau izinkan melalui System Settings, Privacy & Security.
 - Save berada di `~/.config/PetualangAir/save.json` (Linux) dan `~/Library/Application Support/PetualangAir/save.json` (macOS).
 
+## Paket Android dan Google Play
+
+Membutuhkan JDK 17+, Android SDK (platform 36), dan .NET SDK 10. Gradle wrapper menjalankan `dotnet publish` sendiri.
+
+```powershell
+cd android
+./gradlew assembleDebug                    # APK uji: studio.syubadubin.petualangair.debug
+./gradlew bundleRelease assembleRelease    # AAB untuk Play + APK rilis
+python ../tools/android_deploy.py app/build/outputs/apk/debug/app-debug.apk --launch
+```
+
+`versionName` mengikuti `<Version>` di `PetualangAir.Web.csproj`; `versionCode` = major×10000 + minor×100 + patch (1.2.0 → 10200). Untuk mengunggah ulang versi yang sama, naikkan dengan `-Ppetualang.versionCode=10201`.
+
+Build rilis ditandatangani dengan **upload key** dari `android/keystore.properties` (gitignored) atau variabel lingkungan `PETUALANG_KEYSTORE`, `PETUALANG_KEYSTORE_PASSWORD`, `PETUALANG_KEY_ALIAS`, `PETUALANG_KEY_PASSWORD`. Tanpa kunci, AAB tetap dibuat tetapi tidak ditandatangani. Aktifkan Play App Signing: Google menyimpan kunci aplikasi, sedangkan upload key hilang dapat diganti melalui Play Console. Jangan commit keystore.
+
+`tools/android_deploy.py` memasang APK lewat USB dan otomatis menyetujui dialog "pasang via USB" pada ROM Huawei/Xiaomi/Oppo. Aset dan materi Play Store berada di [docs/play-store](play-store/README.md).
+
 ## GitHub Actions
 
 [Workflow release](../.github/workflows/release.yml) berjalan pada push `main`/`feat/**`, pull request ke `main`, manual dispatch, dan tag `v*`. Run biasa menghasilkan artifact yang dapat diunduh; **hanya push tag rilis** yang menerbitkan GitHub Release.

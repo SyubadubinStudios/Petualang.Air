@@ -1,4 +1,5 @@
 ﻿// Standard Gamepad API mapping. Keep input math separate for deterministic tests.
+import { TouchControls } from './touch.js';
 export function deadzone(value, threshold = 0.16) {
     if (!Number.isFinite(value) || Math.abs(value) <= threshold) return 0;
     return Math.sign(value) * Math.min(1, (Math.abs(value) - threshold) / (1 - threshold));
@@ -41,6 +42,7 @@ export class InputController {
         window.addEventListener('keydown', this.down); window.addEventListener('keyup', this.up);
         window.addEventListener('blur', this.blur); canvas.addEventListener('pointerdown', this.pointer);
         canvas.tabIndex = 0;
+        this.touch = new TouchControls(wakeAudio);
     }
     update(dt, paused) {
         this.paused = paused;
@@ -78,14 +80,16 @@ export class InputController {
         }
         this.previous = pressed;
         const key = (...names) => names.some(n => this.keys[n]) ? 1 : 0;
+        const touch = this.touch.update(paused);
         return {
-            forward: Math.max(-1, Math.min(1, mapped.forward + key('KeyW', 'ArrowUp') - key('KeyS', 'ArrowDown'))),
-            turn: Math.max(-1, Math.min(1, mapped.turn + key('KeyA', 'ArrowLeft') - key('KeyD', 'ArrowRight'))),
-            boost: mapped.boost || !!this.keys.Space, cameraX: mapped.cameraX, cameraY: mapped.cameraY
+            forward: Math.max(-1, Math.min(1, mapped.forward + touch.forward + key('KeyW', 'ArrowUp') - key('KeyS', 'ArrowDown'))),
+            turn: Math.max(-1, Math.min(1, mapped.turn + touch.turn + key('KeyA', 'ArrowLeft') - key('KeyD', 'ArrowRight'))),
+            boost: mapped.boost || touch.boost || !!this.keys.Space, cameraX: mapped.cameraX, cameraY: mapped.cameraY
         };
     }
     dispose() {
         window.removeEventListener('keydown', this.down); window.removeEventListener('keyup', this.up);
         window.removeEventListener('blur', this.blur); window.removeEventListener('pointerdown', this.wake); this.canvas.removeEventListener('pointerdown', this.pointer);
+        this.touch.dispose();
     }
 }
