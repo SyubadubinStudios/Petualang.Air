@@ -36,6 +36,16 @@ public static class SaveMirror
                 else Console.Error.WriteLine($"Petualang Air: gagal menyimpan {name} ke penyimpanan host.");
             }
         };
+        // First launch only: the host may suggest a lighter graphics preset and a louder default volume (phones and tablets).
+        // Existing saves keep the player's choice; the preset can be changed in Options at any time.
+        if (!persisted.ContainsKey(Files[0]))
+        {
+            if (js.Invoke<string?>("petualangShell.defaultQuality") is { } quality && quality != state.Quality)
+                state.SetOptions(quality, state.FieldOfView, state.Exposure, state.MusicVolume, state.EffectsVolume,
+                    state.CameraSensitivity, state.ReducedMotion, state.InvertY, state.ShowHud);
+            if (js.Invoke<double?>("petualangShell.defaultVolume") is { } volume && volume != state.Volume)
+                state.SetAudio(state.Muted, volume);
+        }
         return state;
     }
 }

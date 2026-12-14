@@ -78,10 +78,14 @@ class PetualangEngineClass {
         this.input = new InputController(canvas, (action, value) => {
             if (action === 'blur') { this.focused = false; this.setPaused(true); this.emit('OnAction', 'blur', ''); }
             else this.emit('OnAction', action, value || '');
-        }, () => this.audio.unlock().catch(console.error));
+        }, () => {
+            // Input proves the page has focus again. Android WebView does not always fire window 'focus'
+            // after a blur (notification shade, app switch), which would otherwise leave the audio muted.
+            this.focused = true; this.audio.unlock().catch(console.error);
+        });
         this.focus = () => { this.focused = true; }; window.addEventListener('focus', this.focus);
         this.resize = () => this.onResize(); window.addEventListener('resize', this.resize);
-        this.visibility = () => { if (document.hidden) { this.setPaused(true); this.emit('OnAction', 'blur', ''); } }; document.addEventListener('visibilitychange', this.visibility);
+        this.visibility = () => { if (document.hidden) { this.setPaused(true); this.emit('OnAction', 'blur', ''); } else this.focused = true; }; document.addEventListener('visibilitychange', this.visibility);
         this.clock = new THREE.Clock(); canvas.focus(); this.animate();
     }
     makeMesh(parent, geometry, color, x, y, z) {

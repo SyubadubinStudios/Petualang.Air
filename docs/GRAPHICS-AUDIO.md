@@ -2,7 +2,7 @@
 
 ## Pipeline visual
 
-Game menggunakan Three.js/WebGL2 di WebView2. Langit atmosfer dan environment map menerangi material PBR; air menggunakan pantulan planar, normal map prosedural, gelombang, distorsi, dan buih. Terrain memiliki variasi elevasi dan warna, vegetasi instanced bergerak, burung, hujan, serta pelangi.
+Game menggunakan Three.js/WebGL2 di WebView2 (dan WebView Android). Kubah langit bergerak (`sky.js`) mengikuti warna bioma dan cuaca: dua lapis awan berarak sesuai arah angin, makin tebal dan gelap saat badai, dengan matahari, bulan, dan bintang di malam hari; awan juga tampak di pantulan air. Langit ini dan environment map menerangi material PBR; air menggunakan pantulan planar, normal map prosedural, gelombang, distorsi, dan buih. Terrain memiliki variasi elevasi dan warna, vegetasi instanced bergerak, burung, hujan, serta pelangi.
 
 Post-processing menggunakan ACES tone mapping, bloom, FXAA, vignette ringan, dan grain. Preset Ultra menambahkan SSAO. Ini peningkatan sinematik pada game independen dengan aset bergaya semi-realistis, bukan klaim kualitas atau anggaran produksi AAA.
 

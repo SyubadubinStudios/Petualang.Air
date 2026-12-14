@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Petualang Air</string>
+    <string name="webview_missing">Petualang Air membutuhkan Android System WebView. Perbarui WebView dari toko aplikasi, lalu buka kembali game.</string>
+    <string name="renderer_restart">Mesin tampilan dimulai ulang. Progres tersimpan aman.</string>
+</resources>

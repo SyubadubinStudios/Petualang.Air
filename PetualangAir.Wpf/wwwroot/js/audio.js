@@ -4,7 +4,15 @@ export class NusantaraAudio {
     async unlock() {
         if (!this.context) {
             this.context = new AudioContext();
-            this.master = this.context.createGain(); this.master.connect(this.context.destination);
+            this.master = this.context.createGain();
+            // Hosts with small speakers (Android) ask for makeup gain; a limiter keeps the boosted mix from clipping.
+            const boost = Number(globalThis.petualangShell?.audioBoost?.()) || 1;
+            if (boost > 1) {
+                this.makeup = this.context.createGain(); this.makeup.gain.value = boost;
+                this.limiter = this.context.createDynamicsCompressor();
+                Object.entries({ threshold: -9, knee: 6, ratio: 12, attack: .003, release: .25 }).forEach(([key, value]) => { this.limiter[key].value = value; });
+                this.master.connect(this.makeup); this.makeup.connect(this.limiter); this.limiter.connect(this.context.destination);
+            } else this.master.connect(this.context.destination);
             this.musicBus = this.context.createGain(); this.musicBus.connect(this.master);
             this.effectsBus = this.context.createGain(); this.effectsBus.connect(this.master);
             this.musicBus.gain.value = this.musicVolume; this.effectsBus.gain.value = this.effectsVolume;

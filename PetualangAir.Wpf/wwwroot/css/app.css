@@ -196,3 +196,57 @@ button:focus-visible, input:focus-visible { outline: 3px solid #f5d692; outline-
 @media(max-height:720px) { .dialog.main-menu { padding-top:24px; }.title-composition { margin-top:25px; }.title-composition h1 { font-size:58px; }.title-composition p { margin-bottom:14px; }.title-navigation button { padding-top:7px;padding-bottom:7px; }.title-footer { padding-top:16px; }.credits-window { height:270px; } }
 @media(max-width:950px) { .dialog.main-menu { width:65%;padding-left:5vw; }.edition { display:none; }.title-location { right:3vw;font-size:11px; }.title-composition h1 { font-size:58px; } }
 @media(max-width:768px) { .dialog.main-menu { width:100%;padding:24px; }.title-location { display:none; }.title-vignette { background:#051a20b8; }.options-layout { grid-template-columns:1fr; }.controls-section { grid-column:auto; } }
+
+/* Touch screens (Android, touch laptops): on-screen paddle stick and turbo, no keyboard hints. */
+html { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; touch-action: manipulation; }
+#petualang-canvas { touch-action: none; }
+.touch-mode #petualang-canvas:focus { outline: none; }
+.touch-controls[hidden] { display: none; }
+.touch-stick, .touch-boost { position: fixed; z-index: 5; touch-action: none; }
+.touch-stick { left: max(28px, 3vw); bottom: max(28px, 4vh); width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, #0c203000 38%, #0c2030a6 39%); border: 2px solid #ffffff4d; box-shadow: 0 8px 24px #0000004d; display: grid; place-items: center; }
+.touch-knob { width: 62px; height: 62px; border-radius: 50%; background: linear-gradient(135deg, #ffd54f, #ff8f00); border: 2px solid #fff2ad; box-shadow: 0 4px 14px #0000006b; pointer-events: none; }
+.touch-boost { right: max(28px, 3vw); bottom: max(40px, 6vh); width: 96px; height: 96px; border-radius: 50%; border: 2px solid #ffffff59; background: #00897bd9; color: #fff; font-weight: 800; font-size: 13px; letter-spacing: 1px; box-shadow: 0 8px 24px #0000004d; }
+.touch-boost.active { background: #ff8f00; transform: scale(.94); }
+kbd { font: inherit; }
+.touch-hint { display: none; }
+.touch-mode kbd, .touch-mode .key-hint { display: none; }
+.touch-mode .touch-hint { display: inline; }
+.touch-mode p.touch-hint { display: block; }
+.touch-mode .hud-bottom { bottom: 16px; max-width: calc(100vw - 2 * (150px + max(28px, 3vw)) - 24px); }
+.touch-mode .controls-hint { flex-wrap: wrap; justify-content: center; gap: 8px; padding: 6px 10px; }
+.touch-mode .controls-hint button { min-height: 36px; padding: 0 10px; }
+.touch-mode .studio-credit { display: none; }
+.touch-mode .btn-biome { min-height: 34px; }
+.touch-mode .toast-banner { bottom: 190px; }
+/* Phone landscape: keep the top HUD to one compact row and the mission tracker short. */
+@media (max-height: 500px) {
+    .hud-top { top: 8px; left: 8px; right: 8px; flex-wrap: nowrap; }
+    .player-card { min-width: 0; padding: 6px 10px; gap: 8px; }
+    .avatar-badge { width: 34px; height: 34px; font-size: 13px; }
+    .player-name { font-size: 12px; margin-bottom: 2px; }
+    .biome-switcher { order: 0; width: auto; padding: 6px 8px; }
+    .biome-title { display: none; }
+    .biome-buttons { flex-wrap: nowrap; gap: 4px; }
+    .btn-biome { padding: 4px 7px; font-size: 11px; }
+    .resource-panel { padding: 6px 10px; gap: 2px; flex-shrink: 0; white-space: nowrap; }
+    .resource-panel h1 { display: none; }
+    .mission-tracker { top: 76px; left: 8px; width: 180px; padding: 8px 10px; font-size: 11px; }
+    .mission-tracker .tracked-mission ~ .tracked-mission { display: none; }
+    .voyage-status { top: 76px; right: 8px; padding: 8px 10px; gap: 4px; }
+    .touch-stick { width: 124px; height: 124px; left: 20px; bottom: 16px; }
+    .touch-knob { width: 52px; height: 52px; }
+    .touch-boost { width: 80px; height: 80px; right: 20px; bottom: 24px; }
+    .touch-mode .hud-bottom { max-width: calc(100vw - 340px); bottom: 8px; }
+    .touch-mode .toast-banner { bottom: 150px; }
+    /* Title screen in two columns so the whole menu fits a phone held sideways. */
+    .dialog.main-menu { width: 100%; padding: 14px 5vw 10px; display: grid; grid-template-columns: 1fr minmax(240px, 300px); grid-template-rows: auto 1fr auto; column-gap: 5vw; background: linear-gradient(90deg, #051a20c7, #051a2033); }
+    .studio-mark { grid-column: 1 / -1; }
+    .title-composition { grid-column: 1; grid-row: 2; align-self: center; margin-top: 0; }
+    .title-composition h1 { font-size: 46px; margin: 8px 0 8px; }
+    .title-composition p { margin-bottom: 0; font-size: 11px; line-height: 1.6; }
+    .title-navigation { grid-column: 2; grid-row: 2; align-self: center; width: 100%; }
+    .title-navigation button { padding-top: 6px; padding-bottom: 6px; }
+    .title-navigation .title-primary { margin-bottom: 6px; }
+    .title-footer { grid-column: 1 / -1; grid-row: 3; padding-top: 6px; }
+    .title-location { display: none; }
+}

@@ -2,7 +2,7 @@
 
 **Dibuat oleh Ariana Mischa Fadhila dari Syubadubin Studios.**
 
-Game eksplorasi perairan Nusantara untuk Windows, Linux, dan macOS: enam bioma, 12 misi ekologi dan budaya, pasar terapung, rakit modular, serta perjalanan dari hulu hingga samudra.
+Game eksplorasi perairan Nusantara untuk Windows, Linux, macOS, dan Android: enam bioma, 12 misi ekologi dan budaya, pasar terapung, rakit modular, serta perjalanan dari hulu hingga samudra.
 
 ![Menu utama Petualang Air](docs/screenshots/main-menu.png)
 
@@ -11,6 +11,8 @@ Game eksplorasi perairan Nusantara untuk Windows, Linux, dan macOS: enam bioma, 
 Unduh installer atau paket portable dari [GitHub Releases](https://github.com/SyubadubinStudios/Petualang.Air/releases). Installer menyertakan .NET dan memasang WebView2 bila diperlukan. Windows 10 versi 2004 atau lebih baru, CPU x64, dan GPU WebGL2 diperlukan. Setelah dependensi terpasang, game dapat dimainkan offline.
 
 Untuk Linux (x64) tersedia AppImage dan `tar.gz`; untuk macOS (Intel dan Apple Silicon) tersedia `dmg` dan `zip`. Keduanya membawa runtime sendiri dan tidak memerlukan .NET. Paket macOS belum ditandatangani/dinotarisasi; lihat [Build & release](docs/RELEASE.md) untuk cara membukanya.
+
+Versi Android (Android 8.0 ke atas, GPU OpenGL ES 3) dimainkan dengan stik virtual dan tombol TURBO di layar, geser untuk kamera, dan cubit untuk zoom. Build dan materi Google Play dijelaskan di [Build & release](docs/RELEASE.md#paket-android-dan-google-play) dan [docs/play-store](docs/play-store/README.md).
 
 Untuk menjalankan dari source, instal .NET SDK 10:
 
