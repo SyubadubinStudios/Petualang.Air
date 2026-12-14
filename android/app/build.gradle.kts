@@ -6,11 +6,14 @@ plugins {
 }
 
 // The Android build packages the same Blazor WebAssembly publish output as the Electron host.
-// Version numbers come from PetualangAir.Web.csproj so every platform ships the same release.
+// Version numbers come from PetualangAir.Web.csproj so every platform ships the same release;
+// CI passes -Ppetualang.version=<tag version>, as it does -p:Version for the desktop builds.
 val repoRoot: File = rootProject.projectDir.parentFile
 val webProject = repoRoot.resolve("PetualangAir.Web/PetualangAir.Web.csproj")
-val appVersion: String = Regex("<Version>([0-9]+\\.[0-9]+\\.[0-9]+)</Version>").find(webProject.readText())?.groupValues?.get(1)
+val appVersion: String = (findProperty("petualang.version") as String?)
+    ?: Regex("<Version>([0-9]+\\.[0-9]+\\.[0-9]+)</Version>").find(webProject.readText())?.groupValues?.get(1)
     ?: error("Version not found in ${webProject.name}")
+check(Regex("[0-9]+\\.[0-9]+\\.[0-9]+").matches(appVersion)) { "petualang.version must be MAJOR.MINOR.PATCH, got $appVersion" }
 val (major, minor, patch) = appVersion.split('.').map { it.toInt() }
 // Play needs a strictly increasing versionCode; -Ppetualang.versionCode=... overrides it for re-uploads of one version.
 val appVersionCode = (findProperty("petualang.versionCode") as String?)?.toInt() ?: (major * 10000 + minor * 100 + patch)
@@ -30,6 +33,7 @@ val hasUploadKey = listOf("storeFile", "storePassword", "keyAlias", "keyPassword
 abstract class PublishWebAssets : DefaultTask() {
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val sources: ConfigurableFileCollection
     @get:Input abstract val projectPath: Property<String>
+    @get:Input abstract val version: Property<String>
     @get:OutputDirectory abstract val outputDir: DirectoryProperty
     @get:Inject abstract val exec: ExecOperations
     @get:Inject abstract val fs: FileSystemOperations
@@ -38,7 +42,7 @@ abstract class PublishWebAssets : DefaultTask() {
     fun publish() {
         val staging = temporaryDir.resolve("publish")
         fs.delete { delete(staging) }
-        exec.exec { commandLine("dotnet", "publish", projectPath.get(), "-c", "Release", "-o", staging.absolutePath, "--nologo") }
+        exec.exec { commandLine("dotnet", "publish", projectPath.get(), "-c", "Release", "-o", staging.absolutePath, "--nologo", "-p:Version=${version.get()}") }
         val wwwroot = staging.resolve("wwwroot")
         check(wwwroot.resolve("_framework/blazor.webassembly.js").exists()) { "dotnet publish did not produce _framework/blazor.webassembly.js" }
         check(wwwroot.resolve("js/petualangEngine.js").exists()) { "Shared engine assets were not copied into the publish output" }
@@ -51,6 +55,7 @@ abstract class PublishWebAssets : DefaultTask() {
 
 val publishWebAssets = tasks.register<PublishWebAssets>("publishWebAssets") {
     projectPath.set(webProject.absolutePath)
+    version.set(appVersion)
     sources.from(fileTree(repoRoot.resolve("PetualangAir.Web")) { exclude("bin/**", "obj/**") })
     sources.from(fileTree(repoRoot.resolve("PetualangAir.Wpf")) { include("Components/**", "Services/**", "wwwroot/**"); exclude("**/*.blend*") })
     outputDir.set(layout.buildDirectory.dir("generated/webAssets"))
